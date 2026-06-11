@@ -1,0 +1,23 @@
+# Core scientific stack — all preinstalled in Google Colab.
+#
+# PyApprox 2.x targets the numpy 2.x C-API, so (unlike the old 1.0.3 build)
+# we do NOT pin numpy below 2. These are the versions a fresh Colab runtime
+# already provides, so installing PyApprox there is fast and clean.
+numpy>=2.0
+pandas>=2.0
+matplotlib>=3.7
+scipy>=1.11
+scikit-learn>=1.3
+
+# PyApprox — the main subject of the workshop. Required.
+# 2.x ships as a pure-Python wheel (no compiler needed) and pulls in
+# matplotlib / networkx / numpy>=2 / scipy / sympy / torch, all of which
+# Colab already has. If the import fails the notebook warns loudly and
+# falls back to an equivalent numpy implementation, but the workshop is
+# meant to run against the real PyApprox.
+pyapprox>=2.0
+
+# Only needed by the build/rebuild scripts (not by the notebook itself):
+nbclient>=0.10
+nbformat>=5.10
+ipykernel>=6.29

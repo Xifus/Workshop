@@ -1,0 +1,15 @@
+# Track ONLY the runnable workshop. Ignore everything else by default, then
+# allow just the public files. (This deliberately names nothing private.)
+/*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/workshop_notebook.ipynb
+!/data
+!/src
+!/optional
+
+# Drop build/editor junk that can appear inside the allowed folders:
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
