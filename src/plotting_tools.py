@@ -1012,50 +1012,56 @@ def style_table(df, gradient=None, precision=3, hide_index=True, caption=None):
 # ---------------------------------------------------------------------------
 # 23. Data provenance: the one-time, OFFLINE routine that made the SAC CSVs
 # ---------------------------------------------------------------------------
-def plot_data_provenance(figsize=(11, 3.8)):
-    """Schematic of how the Sacramento input/output CSV files were produced —
-    a one-time, OFFLINE run of the real SAC-SMA model (in R) over a Sobol
-    design — and where this notebook picks up. Makes clear the audience cannot
-    re-run SAC-SMA live (it is in R), but would run steps 2-4 themselves if
-    their model were in Python."""
+def plot_data_provenance(figsize=(11.5, 5.3)):
+    """Schematic of the real SAC-SMA data: TWO designs, both run once OFFLINE in
+    R. Lane A (cheap, ~2,000 runs) is the space-filling design the notebook
+    BUILDS the surrogate from; lane B (~15,000 runs, the Saltelli design) is run
+    once only as the direct ground-truth for the Section-10 cross-check. Makes
+    the ~7x saving and the two roles explicit."""
     _style()
     pri, sec, soft, acc = (PALETTE["primary"], PALETTE["secondary"],
                            PALETTE["soft"], PALETTE["accent"])
+    redsoft = "#f7e3e2"
     fig, ax = plt.subplots(figsize=figsize)
-    ax.set_xlim(0, 12); ax.set_ylim(0, 6); ax.axis("off")
+    ax.set_xlim(0, 13); ax.set_ylim(0, 7); ax.axis("off")
 
-    # shaded 'offline in R' band behind the four steps
-    ax.add_patch(FancyBboxPatch((0.2, 3.05), 11.6, 2.45,
-                 boxstyle="round,pad=0.02", linewidth=0, facecolor="#f0eef2"))
-    ax.text(0.45, 5.28, "OFFLINE — run once in R, before the workshop "
-            "(the slow, expensive part)", fontsize=10, fontweight="bold",
-            color=acc, va="center")
+    _cbox(ax, 1.55, 3.45, 2.4, 1.3, "13 parameter\nranges", pri, "white", 9)
 
-    ys = 4.1
-    _cbox(ax, 1.7, ys, 2.5, 1.4, "①  13 parameter\nranges\n(from literature)",
-          pri, "white", 8.5)
-    _cbox(ax, 4.45, ys, 2.5, 1.4, "②  space-filling\nSobol design\n(N param sets)",
-          pri, "white", 8.5)
-    _cbox(ax, 7.2, ys, 2.5, 1.4, "③  run SAC-SMA\n(R) on each set →\ndaily streamflow",
-          pri, soft, 8.5)
-    _cbox(ax, 9.95, ys, 2.5, 1.4, "④  score vs gauge\n→ NSE per run\n→ save 2 CSVs",
-          sec, "#f7e3e2", 8.5)
-    for x0, x1 in [(2.95, 3.2), (5.7, 5.95), (8.45, 8.7)]:
-        _carrow(ax, (x0, ys), (x1, ys))
+    yA, yB = 5.15, 1.75
+    # ---- lane A: the cheap path the notebook builds from ----
+    _cbox(ax, 4.7, yA, 2.5, 1.25, "A · space-filling\ndesign — 2,048 runs", pri, soft, 8.3)
+    _cbox(ax, 7.6, yA, 2.4, 1.25, "run SAC-SMA (R)\n→ NSE per run", pri, soft, 8.3)
+    _cbox(ax, 10.6, yA, 2.7, 1.4, "fit + validate the\nsurrogate (1,536) →\nSobol (analytic)",
+          pri, "#dbe8f7", 8.3)
+    for x0, x1 in [(5.95, 6.4), (8.8, 9.25)]:
+        _carrow(ax, (x0, yA), (x1, yA))
+    ax.text(4.7, yA + 0.95, "USED TO BUILD — the cheap path",
+            ha="center", fontsize=9, fontweight="bold", color=pri)
 
-    # drop down into the notebook
-    _carrow(ax, (9.95, 3.4), (8.6, 1.78), color=sec)
+    # ---- lane B: the expensive reference, run once ----
+    _cbox(ax, 4.7, yB, 2.5, 1.25, "B · Saltelli design\n15,360 runs  (≈ 7×)", sec, redsoft, 8.3)
+    _cbox(ax, 7.6, yB, 2.4, 1.25, "run SAC-SMA (R)\n→ NSE per run", sec, redsoft, 8.3)
+    _cbox(ax, 10.6, yB, 2.7, 1.4, "direct Sobol indices\n= ground-truth\ncheck (§10)",
+          sec, redsoft, 8.3)
+    for x0, x1 in [(5.95, 6.4), (8.8, 9.25)]:
+        _carrow(ax, (x0, yB), (x1, yB))
+    ax.text(4.7, yB - 0.95, "USED TO CHECK — once, as ground truth",
+            ha="center", fontsize=9, fontweight="bold", color=sec)
 
-    # 'this notebook' box (highlighted) = where the audience actually starts
-    _cbox(ax, 6.0, 1.15, 8.8, 1.15,
-          "⑤  THIS NOTEBOOK:   load the 2 CSV files   ▶   fit the surrogate   "
-          "▶   read the Sobol indices", pri, "#dbe8f7", 9.5)
-    ax.text(1.75, 2.0, "the demo starts here ▾", fontsize=9, fontweight="bold",
-            color=sec)
-    ax.text(6.0, 0.32, "If your model runs in Python you can do ②–④ live in this "
-            "notebook; SAC-SMA is in R, so we did them offline and ship the CSVs.",
+    # branch from the shared ranges box
+    _carrow(ax, (2.78, 3.75), (3.42, yA - 0.15))
+    _carrow(ax, (2.78, 3.15), (3.42, yB + 0.15))
+    # compare A vs B (the cross-check)
+    ax.annotate("", xy=(10.6, yB + 0.72), xytext=(10.6, yA - 0.72),
+                arrowprops=dict(arrowstyle="<->", color=acc, lw=1.4))
+    ax.text(12.35, 3.45, "cross-\ncheck", ha="center", va="center",
+            fontsize=8.5, color=acc, style="italic")
+
+    ax.text(6.5, 0.25, "All offline in R (the slow part). The notebook BUILDS from "
+            "the small design A; B is run once only, to confirm A. "
+            "If your model were in Python you'd do A live here.",
             ha="center", fontsize=8.5, style="italic", color=acc)
-    ax.set_title("Where the Sacramento data files come from", loc="left",
-                 fontsize=12)
+    ax.set_title("Where the Sacramento data come from — two designs, run once in R",
+                 loc="left", fontsize=12)
     fig.tight_layout()
     return fig
