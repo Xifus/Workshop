@@ -809,6 +809,7 @@ def plot_sobol_with_ci(
 def plot_concentration_series(
     series, threshold, figsize=(8.0, 3.6),
     title="One year of simulated in-stream concentration",
+    ylabel="concentration",
 ):
     """Daily concentration with the regulatory threshold drawn in, and the
     exceedance days shaded — the picture behind the 'exceedance frequency' QoI."""
@@ -825,7 +826,7 @@ def plot_concentration_series(
                     color=PALETTE["secondary"], alpha=0.25,
                     label=f"exceedance days = {frac*100:.0f}% of year")
     ax.set_xlabel("day of year")
-    ax.set_ylabel("concentration")
+    ax.set_ylabel(ylabel)
     ax.set_xlim(0, len(series) - 1)
     ax.set_title(title)
     ax.legend(loc="upper right", fontsize=9)

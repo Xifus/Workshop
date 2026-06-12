@@ -38,7 +38,9 @@ from .wq_models import (
     wq_concentration_series,
     wq_exceedance_qoi,
     make_wq_dataset,
+    wq_parameter_table,
     WQ_PARAM_NAMES,
+    WQ_PARAM_INFO,
     WQ_LOWER,
     WQ_UPPER,
 )
